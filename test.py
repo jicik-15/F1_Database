@@ -12,6 +12,7 @@ results_data = pd.read_csv('results.csv', sep=',')
 lap_times_data = pd.read_csv('lap_times.csv', sep=',')
 constructors_data = pd.read_csv('constructors.csv', sep=',')
 sprint_data = pd.read_csv('sprint_results.csv', sep=',')
+status_data = pd.read_csv('status.csv', sep=',')
 
 
 year = 2021
@@ -30,6 +31,12 @@ print(sprints.constructors_per_race())
 print(sprints.constructors_per_race(True))
 print(sprints.driver_race_time(815))
 print(sprints.driver_race_time(815, False))
+print(sprints.driver_race_time(815, False, status_data))
+
+print('-----')
+
+status = db.Status(status_data)
+print(status.status(76))
 
 #lap_times = []
 #for item in drivers:

@@ -222,7 +222,7 @@ class Sprint(GrandPrix):
     
             return constructors
 
-    def driver_race_time(self, driver_id, milliseconds = True):
+    def driver_race_time(self, driver_id, milliseconds = True, status_data = None):
         #vrati celkovy cas daneho jezdce v danem sprinte, pokud milliseconds = True, vrati cas v milisekundach, jinac vrati normalni cas (ztrata na leadera)
         if self.is_sprint():
             if milliseconds:
@@ -236,9 +236,13 @@ class Sprint(GrandPrix):
             elif milliseconds:
                 return None
             else:
-                return self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'statusId'].iloc[0]
+                if status_data is None:
+                    return self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'statusId'].iloc[0]
+                else:
+                    st = Status(status_data)
+                    status_id = int(self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'statusId'].iloc[0])
+                    return st.status(status_id)
     
-
     
 
 class Driver:
@@ -309,3 +313,12 @@ class Career(GrandPrix):
     def __init__(self, database, driver_id):
         self.database = database
         self.driver = driver_id
+
+
+class Status:
+
+    def __init__(self, status_data):
+        self.status_data = status_data
+
+    def status(self,status_id):
+        return self.status_data.loc[self.status_data['statusId'] == status_id, 'status'].iloc[0]
