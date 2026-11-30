@@ -83,11 +83,12 @@ class Season:
 
 class GrandPrix(Season):
 
-    def __init__(self, database, year, results_data, lap_times_data, round):
+    def __init__(self, database, year, round, results_data=None, lap_times_data=None):
+        #database zde reprezentuje races.csv, results_data a lap_times_data maji None, kvuli nasledujici dedicnosti tridy Sprint, ktera tato data nepotrebuje
         super().__init__(database, year)
+        self.round = round
         self.results_data = results_data
         self.lap_times_data = lap_times_data
-        self.round = round
         if self.round > 24:
             print(f'Number of rounds exceeded. Maximum number of rounds in a season is 24.')
             sys.exit()
@@ -128,7 +129,7 @@ class GrandPrix(Season):
         return lap_times
 
     def driver_race_time(self, driver_id):
-
+        #vrati celkovy cas zavodu daneho jezdce: Potreba predelat !!!
         return sum(self.driver_lap_times(driver_id))
 
     def drivers_per_race(self):
@@ -170,6 +171,75 @@ class GrandPrix(Season):
         info = self.database.loc[self.database['raceId'] == race_id, requested_info].iloc[0]
         return info
 
+class Sprint(GrandPrix):
+
+    def __init__(self, database, year, sprint_data, round):
+        super().__init__(database, year, round)
+        #self.year = year
+        self.sprint_data = sprint_data
+        self.race_id = self.grand_prix_id()
+
+    def is_sprint(self):
+        #kontroluje, jestli dana velka cena ma sprint
+        if self.year < 2021:
+            return False
+        else:
+            if self.race_id in self.sprint_data['raceId'].values:
+                return True
+            else:
+                return False
+
+    def lap_count(self):
+        #urceni poctu kol v konkretnim sprinte
+        if self.is_sprint():
+            sprint = self.sprint_data.loc[self.sprint_data['raceId'] == self.race_id]
+        
+            return sprint['laps'].max()
+
+    def drivers_per_race(self):
+        #vrati seznam pilotu v danem sprintu
+        if self.is_sprint():
+            drivers = []
+            driver_rows = self.sprint_data.loc[self.sprint_data['raceId'] == self.race_id, 'driverId'] #najde sloupec s hodnotou 'driverId'
+            for item in driver_rows:
+                drivers.append(int(item))
+        
+            return drivers
+
+    def constructors_per_race(self, repeat = False):
+        #vrati seznam konstrukteru v danem sprintu, pokud je repeat == False, vrati kazdeho konstruktora pouze jednou, pokud je True, vrati vsechny vyskyty vsech konstruktoru
+        if self.is_sprint():
+            constructors = []
+            constructor_rows = self.sprint_data.loc[self.sprint_data['raceId'] == self.race_id, 'constructorId'] #najde sloupec s hodnotou 'constructorId'
+            if repeat == False:
+                for item in constructor_rows:
+                    if item not in constructors:
+                        constructors.append(int(item))
+    
+            elif repeat:
+                for item in constructor_rows:
+                    constructors.append(int(item))
+    
+            return constructors
+
+    def driver_race_time(self, driver_id, milliseconds = True):
+        #vrati celkovy cas daneho jezdce v danem sprinte, pokud milliseconds = True, vrati cas v milisekundach, jinac vrati normalni cas (ztrata na leadera)
+        if self.is_sprint():
+            if milliseconds:
+                time = self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'milliseconds'].iloc[0]
+            else:
+                time = self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'time'].iloc[0]
+
+            #pokud pilot zavod nedokonci, nema celkovy cas: to resi tato podminka
+            if time != r'\N':
+                return time
+            elif milliseconds:
+                return None
+            else:
+                return self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'statusId'].iloc[0]
+    
+
+    
 
 class Driver:
     #trida zpracuje databazi drivers.csv a vytahne z ni pozadovane hodnoty
