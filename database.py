@@ -29,6 +29,7 @@ class Circuit:
 class Season:
 
     def __init__(self, database, year):
+        #database = races_data (races.csv)
         self.database = database
         self.year = year
         self.circuits_id = []
@@ -174,6 +175,7 @@ class GrandPrix(Season):
 class Sprint(GrandPrix):
 
     def __init__(self, database, year, sprint_data, round):
+        #database = races_data (races.csv)
         super().__init__(database, year, round)
         self.sprint_data = sprint_data
         self.race_id = self.grand_prix_id()
