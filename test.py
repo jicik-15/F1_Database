@@ -13,6 +13,7 @@ lap_times_data = pd.read_csv('lap_times.csv', sep=',')
 constructors_data = pd.read_csv('constructors.csv', sep=',')
 sprint_data = pd.read_csv('sprint_results.csv', sep=',')
 status_data = pd.read_csv('status.csv', sep=',')
+qualifying_data = pd.read_csv('qualifying.csv', sep=',')
 
 
 year = 2021
@@ -23,7 +24,7 @@ constructors = gp.constructors_per_race(True)
 drivers = gp.drivers_per_race()
 gp_name = {'name': str(gp.race_name()), 'year': year}
 
-sprints = db.Sprint(races_data, 2021, sprint_data, 10)
+sprints = db.Sprint(races_data, 2021, sprint_data, 19)
 print(sprints.is_sprint())
 print(sprints.lap_count())
 print(sprints.drivers_per_race())
@@ -35,8 +36,25 @@ print(sprints.driver_race_time(815, False, status_data))
 
 print('-----')
 
+for item in sprints.drivers_per_race():
+    drv = db.Driver(drivers_data, item)
+    print(f'{drv.driver_name(True)}: {sprints.driver_race_time(item, False, status_data)}')
+
+print('-----')
+
 status = db.Status(status_data)
 print(status.status(76))
+
+print('-----')
+
+quali = db.Qualifying(races_data, 2021, qualifying_data, 20)
+drivers = quali.drivers_per_race()
+print(quali.race_info('raceId'))
+print(quali.drivers_per_race())
+print(quali.constructors_per_race(True))
+
+for item in drivers:
+    print(quali.driver_lap_times(item))
 
 #lap_times = []
 #for item in drivers:

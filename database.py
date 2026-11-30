@@ -175,7 +175,6 @@ class Sprint(GrandPrix):
 
     def __init__(self, database, year, sprint_data, round):
         super().__init__(database, year, round)
-        #self.year = year
         self.sprint_data = sprint_data
         self.race_id = self.grand_prix_id()
 
@@ -242,6 +241,51 @@ class Sprint(GrandPrix):
                     st = Status(status_data)
                     status_id = int(self.sprint_data.loc[(self.sprint_data['raceId'] == self.race_id) & (self.sprint_data['driverId'] == driver_id), 'statusId'].iloc[0])
                     return st.status(status_id)
+
+class Qualifying(GrandPrix):
+
+    def __init__(self, database, year, quali_data, round):
+        super().__init__(database, year, round)
+        self.quali_data = quali_data
+        self.race_id = self.grand_prix_id()
+
+    def drivers_per_race(self):
+        #vrati seznam pilotu v dane kvalifikaci
+        drivers = []    
+        driver_rows = self.quali_data.loc[self.quali_data['raceId'] == self.race_id, 'driverId'] #najde sloupec s hodnotou 'driverId'
+        for item in driver_rows:
+            drivers.append(int(item))
+    
+        return drivers
+
+    def constructors_per_race(self, repeat = False):
+        #vrati seznam konstrukteru v dane kvalifikaci, pokud je repeat == False, vrati kazdeho konstruktora pouze jednou, pokud je True, vrati vsechny vyskyty vsech konstruktoru
+        constructors = []
+        constructor_rows = self.quali_data.loc[self.quali_data['raceId'] == self.race_id, 'constructorId'] #najde sloupec s hodnotou 'constructorId'
+        if repeat == False:
+            for item in constructor_rows:
+                if item not in constructors:
+                    constructors.append(int(item))
+
+        elif repeat:
+            for item in constructor_rows:
+                constructors.append(int(item))
+
+        return constructors
+
+    def driver_lap_times(self, driver_id):
+        #vrati nejlepsi cas jezdce v kvalifikaci
+        if self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q3'].iloc[0] != r'\N' :
+            return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q3'].iloc[0]
+        
+        elif self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q2'].iloc[0] != r'\N' :
+                    return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q2'].iloc[0]
+
+        elif self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0] != r'\N' :
+                    return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0]
+
+        else:
+            return None
     
     
 
@@ -266,8 +310,12 @@ class Driver:
     def __repr__(self):
         return f'{self.forename} {self.surname} is a {self.nationality} driver. Their racing number is {self.driver_number}.'
 
-    def driver_name(self):
-        return self.driver_ref
+    def driver_name(self, fullname = False):
+        if fullname:
+            return (self.forename + ' ' + self.surname)
+        else:
+            return self.driver_ref
+        
 
 class Constructors:
     #trida zpracuje databazi constructors.csv a vytahne z ni data
