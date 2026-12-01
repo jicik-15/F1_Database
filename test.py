@@ -19,6 +19,9 @@ qualifying_data = pd.read_csv('qualifying.csv', sep=',')
 year = 2021
 round_id = 21
 gp = db.GrandPrix(races_data, year, round_id, results_data, lap_times_data)
+print(gp.race_info('year'))
+print(gp.race_info('round'))
+print('#####')
 colours = col.Colours(constructors_data)
 constructors = gp.constructors_per_race(True)
 drivers = gp.drivers_per_race()

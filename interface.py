@@ -48,11 +48,36 @@ class Interface:
 
             sprint = db.Sprint(races_data, year, sprint_data, round)
             if sprint.is_sprint():
-                print(f'1. Qualifying\n2. Sprint\n3. Race')
-                session
+                print(f'1: Qualifying\n2: Sprint\n3: Race\nA: All Sessions\n')
 
+                session = input('CHOOSE A SESSION [1/2/3/A]: ') #vstupni hodnota je 'str'
+
+                if session == '1':
+                    print(f'Qualifying:')
+                elif session == '2':
+                    print(f'Sprint:')
+                elif session == '3':
+                    print(f'Race:')                
+                elif session == 'A' or session == 'a':
+                    print(f'All Sessions:')
+
+                else:
+                    sys.exit(f'Session index out of bounds...\nExiting...')
+                    
             else:
-                print(f'1. Qualifying\n2. Race')
+                print(f'1: Qualifying\n2: Race\nA: All Sessions\n')
+
+                session = input('CHOOSE A SESSION [1/2/A]: ')
+                        
+                if session == 1:
+                    print(f'Qualifying:')
+                elif session == 2:
+                    print(f'Race:')
+                elif session == 'A' or session == 'a':
+                    print(f'All Sessions:')
+
+                else:
+                    sys.exit(f'Session index out of bounds...\nExiting...')
             
 
             break

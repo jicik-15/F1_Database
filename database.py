@@ -48,7 +48,8 @@ class Season:
                     count += 1
                 else:
                     pass
-        
+
+        race_id.sort()
         return race_id
     
 
@@ -60,11 +61,15 @@ class Season:
 
     def race_name_per_season(self):
         #vrati nazev jednotlivych zavodu
-        id_list = self.race_id_per_season()
+        
+        #id_list = self.race_id_per_season()
         gp_list = []
+        round_list = [int(item) for item in self.race_info('round')] #vrati nesetrideny seznam jednotlivych rounds v dane sezone
+        round_list.sort() #setridi seznam rounds
 
-        for item in id_list:
-            gp_name = self.database.loc[self.database['raceId'] == item, 'name'].iloc[0]
+        for item in round_list:
+            #pro dany rok vztvori list s nazvy jednotlivych GP
+            gp_name = self.database.loc[(self.database['round'] == item) & (self.database['year'] == self.year), 'name'].iloc[0]
             gp_list.append(str(gp_name))
 
         return gp_list
