@@ -3,7 +3,8 @@ import sys
 
 class Circuit:
 
-    def __init__(self, database, id):
+    def __init__(self, database, id = 0):
+        #database = circuits.csv
         self.database = database
         self.id = id
         self.circuit_id = id + 1    # jelikoz id okruhuu zacina na cisle 1, ale prvni radek ma index 0, pricitam k id +1
@@ -19,6 +20,11 @@ class Circuit:
     def altitude(self):
         # metoda najde nadmorskou vysku pro zvoleny okruh
         return self.database.loc[self.id,'alt']
+
+    def sorted(self, sorting_index = 'circuitRef'):
+        #seradi seznam okruhu podle abecedy
+        sorted_circuits = self.database.sort_values(by=sorting_index)
+        return sorted_circuits
 
     def max_altitude(self):
         return self.database['alt'].max()
@@ -288,7 +294,7 @@ class Qualifying(GrandPrix):
 
     def drivers_per_race(self):
         #vrati seznam pilotu v dane kvalifikaci
-        drivers = []    
+        drivers = []
         driver_rows = self.quali_data.loc[self.quali_data['raceId'] == self.race_id, 'driverId'] #najde sloupec s hodnotou 'driverId'
         for item in driver_rows:
             drivers.append(int(item))

@@ -177,8 +177,29 @@ class Interface:
     def circuits_interface(self, repeat = False):
         while True:
             print(f'\n*** Circuits ***')
-            print(f'Not yet implemented...')
+            #print(f'Not yet implemented...')
 
+            print(f'1: Locations\n2: Altitude\nA: Full Info\n')
+
+            info = input('CHOOSE REQUESTED INFO [1/2/A]: ')
+            print('')
+                    
+            if info == '1':
+                #print(f'Qualifying:')
+                self.circuits_info('L')
+
+            elif info == '2':
+                print(f'Race:')
+                self.circuits_info('A')
+
+            elif info == 'A' or info == 'a':
+                #print(f'All Sessions:')
+                self.circuits_info('F')
+
+            else:
+                sys.exit(f'Info index out of bounds...\nExiting...')
+
+        
             input(f'\n*Press Enter to continue...')
             
 
@@ -220,7 +241,30 @@ class Interface:
                 driver = db.Driver(drivers_data, item)
                 constructors = db.Constructors(constructors_data, constructors_list[i])
                 print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, status_data)}')
-        
+
+    def circuits_info(self, index):
+
+        if index == 'L':
+            circuits = db.Circuit(circuits_data)
+            sorting_category = 'name'
+            circuits_sorted = circuits.sorted(sorting_index=sorting_category)
+            for i, item in enumerate(circuits_sorted[sorting_category]):
+                print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'location'].iloc[0]} / {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'country'].iloc[0]}')
+
+        if index == 'A':
+            circuits = db.Circuit(circuits_data)
+            sorting_category = 'alt'
+            circuits_sorted = circuits.sorted(sorting_index=sorting_category)
+            for i, item in enumerate(circuits_sorted[sorting_category]):
+                print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'alt'].iloc[0]} metres above sea level')
+
+
+        if index == 'F':
+            circuits = db.Circuit(circuits_data)
+            sorting_category = 'name'
+            circuits_sorted = circuits.sorted(sorting_index=sorting_category)
+            for i, item in enumerate(circuits_sorted[sorting_category]):
+                print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'location'].iloc[0]} / {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'country'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'alt'].iloc[0]} metres above sea level') 
                 
 
 

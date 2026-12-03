@@ -113,3 +113,5 @@ for item in drivers:
 #const_test = db.Constructors(constructors_data, constructors)
 #print(const_test.constructor_info('ref'))
 
+circ = db.Circuit(circuits_data, 1)
+print(circ.sorted())
