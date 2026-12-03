@@ -134,9 +134,26 @@ class GrandPrix(Season):
 
         return lap_times
 
-    def driver_race_time(self, driver_id):
-        #vrati celkovy cas zavodu daneho jezdce: Potreba predelat !!!
-        return sum(self.driver_lap_times(driver_id))
+    def driver_race_time(self, driver_id, milliseconds = True, status_data = None):
+        #vrati celkovy cas daneho jezdce v danem zavode, pokud milliseconds = True, vrati cas v milisekundach, jinac vrati normalni cas (ztrata na leadera)
+        race_id = self.grand_prix_id()
+        if milliseconds:
+            time = self.results_data.loc[(self.results_data['raceId'] == race_id) & (self.results_data['driverId'] == driver_id), 'milliseconds'].iloc[0]
+        else:
+            time = self.results_data.loc[(self.results_data['raceId'] == race_id) & (self.results_data['driverId'] == driver_id), 'time'].iloc[0]
+
+        #pokud pilot zavod nedokonci, nema celkovy cas: to resi tato podminka
+        if time != r'\N':
+            return time
+        elif milliseconds:
+            return None
+        else:
+            if status_data is None:
+                return self.results_data.loc[(self.results_data['raceId'] == race_id) & (self.results_data['driverId'] == driver_id), 'statusId'].iloc[0]
+            else:
+                st = Status(status_data)
+                status_id = int(self.results_data.loc[(self.results_data['raceId'] == race_id) & (self.results_data['driverId'] == driver_id), 'statusId'].iloc[0])
+                return st.status(status_id)
 
     def drivers_per_race(self):
         #vrati seznam pilotu v danem zavode

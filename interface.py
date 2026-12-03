@@ -51,15 +51,30 @@ class Interface:
                 print(f'1: Qualifying\n2: Sprint\n3: Race\nA: All Sessions\n')
 
                 session = input('CHOOSE A SESSION [1/2/3/A]: ') #vstupni hodnota je 'str'
+                print('')
 
                 if session == '1':
                     print(f'Qualifying:')
+                    self.session('Q', year, round)
+
                 elif session == '2':
                     print(f'Sprint:')
+                    self.session('S', year, round)
+
                 elif session == '3':
-                    print(f'Race:')                
+                    print(f'Race:')
+                    self.session('R', year, round)
+
                 elif session == 'A' or session == 'a':
-                    print(f'All Sessions:')
+                    #print(f'All Sessions:')
+                    print(f'Qualifying:')
+                    self.session('Q', year, round)
+                    print('')
+                    print(f'Sprint:')
+                    self.session('S', year, round)
+                    print('')
+                    print(f'Race:')
+                    self.session('R', year, round)
 
                 else:
                     sys.exit(f'Session index out of bounds...\nExiting...')
@@ -69,18 +84,53 @@ class Interface:
 
                 session = input('CHOOSE A SESSION [1/2/A]: ')
                         
-                if session == 1:
+                if session == '1':
                     print(f'Qualifying:')
-                elif session == 2:
+                    self.session('Q', year, round)
+
+                elif session == '2':
                     print(f'Race:')
+                    self.session('R', year, round)
+
                 elif session == 'A' or session == 'a':
-                    print(f'All Sessions:')
+                    #print(f'All Sessions:')
+                    print(f'Qualifying:')
+                    self.session('Q', year, round)
+                    print('')
+                    print(f'Race:')
+                    self.session('R', year, round)
 
                 else:
                     sys.exit(f'Session index out of bounds...\nExiting...')
             
 
-            break
+            if repeat:
+                continue
+            else:
+                break
+
+    def session(self, session_index, year, round):
+        if session_index == 'Q':
+            quali = db.Qualifying(self.races_data, year, self.qualifying_data, round)
+            for item in quali.drivers_per_race():
+                drivers = db.Driver(drivers_data, item)
+                print(f'{drivers.driver_name(True)}: {quali.driver_lap_times(item)}')
+
+        if session_index == 'S':
+            sprint = db.Sprint(self.races_data, year, self.sprint_data, round)
+            for item in sprint.drivers_per_race():
+                driver = db.Driver(drivers_data, item)
+                print(f'{driver.driver_name(True)}: {sprint.driver_race_time(item, False, status_data)}')
+        
+        if session_index == 'R':
+            race = db.GrandPrix(self.races_data, year, round, self.results_data, self.lap_times_data)
+            for item in race.drivers_per_race():
+                driver = db.Driver(drivers_data, item)
+                print(f'{driver.driver_name(True)}: {race.driver_race_time(item, False, status_data)}')
+        
+                
+
+
 
 
 #test
