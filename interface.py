@@ -242,7 +242,7 @@ class Interface:
                 constructors = db.Constructors(constructors_data, constructors_list[i])
                 print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, status_data)}')
 
-    def circuits_info(self, index):
+    def circuits_info(self, index): #OPRAVIT!!!
 
         if index == 'L':
             circuits = db.Circuit(circuits_data)
@@ -253,10 +253,10 @@ class Interface:
 
         if index == 'A':
             circuits = db.Circuit(circuits_data)
-            sorting_category = 'alt'
+            sorting_category = ['alt','name']
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
-            for i, item in enumerate(circuits_sorted[sorting_category]):
-                print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'alt'].iloc[0]} metres above sea level')
+            for i, item in enumerate(circuits_sorted['circuitRef']):
+                print(f'{i+1}. {circuits_sorted.loc[circuits_sorted['circuitRef'] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted['circuitRef'] == item, 'alt'].iloc[0]} metres above sea level')
 
 
         if index == 'F':
