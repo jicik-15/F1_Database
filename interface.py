@@ -26,13 +26,46 @@ class Interface:
         self.sprint_data = pd.read_csv('sprint_results.csv', sep=',')
         self.status_data = pd.read_csv('status.csv', sep=',')
         self.qualifying_data = pd.read_csv('qualifying.csv', sep=',')
+        self.driver_standings_data = pd.read_csv('driver_standings.csv', sep=',')
 
     def interface(self, repeat = False): #DODELAT opakovani jednotliveho zadavani, pokud repeat = True
         while True:
-
             print('')
-            print(f'--- F1 Database ---\n')
-            year = int(input('SEASON (1950 - 2026): '))
+            print(f'--- F1 Database ---\n\nCategories:\n1. Grand Prix\n2. Season results\n3. Circuits\n4. Drivers\n')
+            selection = int(input('SELECT CATEGORY (1 - 4): '))
+            print(selection)
+            if selection == 1:
+                self.races_interface(repeat=True)
+
+            elif selection == 2:
+                self.season_interface(repeat=True)
+
+            elif selection == 3:
+                print('333')
+                self.circuits_interface()
+
+            if repeat:
+                print('con')
+                continue
+            else:
+                break
+
+    #Interfaces
+    def races_interface(self, repeat = False):
+        while True:
+
+            print(f'\n*** Grand Prix ***') 
+            year = input('SEASON (1950 - 2026): ')
+            if year.isdigit():
+                year = int(year)
+            else:
+                year = str(year)
+                if year == 'exit' or year == 'EXIT':
+                    print('Exiting...')
+                    break
+                else:
+                    sys.exit(f'Wrong input...')
+
             if year < 1950 or year > 2026:
                 sys.exit(f'Wrong year, no data for {year}...\nExiting...')
 
@@ -83,6 +116,7 @@ class Interface:
                 print(f'1: Qualifying\n2: Race\nA: All Sessions\n')
 
                 session = input('CHOOSE A SESSION [1/2/A]: ')
+                print('')
                         
                 if session == '1':
                     print(f'Qualifying:')
@@ -103,30 +137,89 @@ class Interface:
                 else:
                     sys.exit(f'Session index out of bounds...\nExiting...')
             
+            input(f'\n*Press Enter to continue...')
+            if repeat:
+                continue
+            else:
+                break
+
+    def season_interface(self, repeat = False):
+        while True:
+
+            print(f'\n*** Season Results ***')
+            year = input('SEASON (1950 - 2026): ')
+            if year.isdigit():
+                year = int(year)
+            else:
+                year = str(year)
+                if year == 'exit' or year == 'EXIT':
+                    print('Exiting...')
+                    break
+                else:
+                    sys.exit(f'Wrong input...')
+
+            if year < 1950 or year > 2026:
+                sys.exit(f'Wrong year, no data for {year}...\nExiting...')
+
+
+            season = db.Season(races_data, year)
+            standings = season.driver_standings(self.driver_standings_data)
+            for item in standings['driverId']:
+                drivers = db.Driver(drivers_data, item)
+                print(f'{standings.loc[standings['driverId'] == item, 'positionText'].iloc[0]}. {drivers.driver_name(fullname=True)}: {standings.loc[standings['driverId'] == item, 'points'].iloc[0]} Points / {standings.loc[standings['driverId'] == item, 'wins'].iloc[0]} Wins')
+
+            input(f'\n*Press Enter to continue...')
+            if repeat:
+                continue
+            else:
+                break
+
+    def circuits_interface(self, repeat = False):
+        while True:
+            print(f'\n*** Circuits ***')
+            print(f'Not yet implemented...')
+
+            input(f'\n*Press Enter to continue...')
+            
 
             if repeat:
                 continue
             else:
                 break
 
+    #Auxiliary methods
     def session(self, session_index, year, round):
         if session_index == 'Q':
             quali = db.Qualifying(self.races_data, year, self.qualifying_data, round)
-            for item in quali.drivers_per_race():
+            constructors_list = quali.constructors_per_race(repeat=True)
+            laptimes = []
+            for i, item in enumerate(quali.drivers_per_race()):
                 drivers = db.Driver(drivers_data, item)
-                print(f'{drivers.driver_name(True)}: {quali.driver_lap_times(item)}')
+                constructors = db.Constructors(constructors_data, constructors_list[i])
+                laptimes.append(quali.driver_lap_times(item))
+                if quali.driver_lap_times(item) is not None:
+                    print(f'{i+1}. {drivers.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {quali.driver_lap_times(item)}')
+                else:
+                    print(f'{i+1}. {drivers.driver_name(fullname=True)}: No Time')    
+
+            if len(laptimes) == 0:
+                print('No Qualifying Data Available...')
 
         if session_index == 'S':
             sprint = db.Sprint(self.races_data, year, self.sprint_data, round)
-            for item in sprint.drivers_per_race():
+            constructors_list = sprint.constructors_per_race(repeat=True)
+            for i, item in enumerate(sprint.drivers_per_race()):
                 driver = db.Driver(drivers_data, item)
-                print(f'{driver.driver_name(True)}: {sprint.driver_race_time(item, False, status_data)}')
+                constructors = db.Constructors(constructors_data, constructors_list[i])
+                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {sprint.driver_race_time(item, False, status_data)}')
         
         if session_index == 'R':
             race = db.GrandPrix(self.races_data, year, round, self.results_data, self.lap_times_data)
-            for item in race.drivers_per_race():
+            constructors_list = race.constructors_per_race(repeat=True)
+            for i, item in enumerate(race.drivers_per_race()):
                 driver = db.Driver(drivers_data, item)
-                print(f'{driver.driver_name(True)}: {race.driver_race_time(item, False, status_data)}')
+                constructors = db.Constructors(constructors_data, constructors_list[i])
+                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, status_data)}')
         
                 
 
@@ -135,4 +228,4 @@ class Interface:
 
 #test
 itf = Interface()
-itf.interface()
+itf.interface(True)

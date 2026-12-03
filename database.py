@@ -86,6 +86,19 @@ class Season:
 
         return info_list
 
+    def driver_standings(self, driver_standings_data, round = 'Last'):
+        #vrati celkove poradi jezdcu po danem zavode, defaultni nastaveni vraci poradi po poslednim zavode
+        if round == 'Last':
+            round = self.season_lenght()
+
+        race = GrandPrix(self.database, self.year, round)
+        race_id = race.grand_prix_id()
+        standings = driver_standings_data.loc[driver_standings_data['raceId'] == race_id]
+        standings['position'] = standings['position'].astype(int)
+        standings = standings.sort_values(by='position')
+
+        return standings
+
 
 class GrandPrix(Season):
 
@@ -303,10 +316,10 @@ class Qualifying(GrandPrix):
             return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q3'].iloc[0]
         
         elif self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q2'].iloc[0] != r'\N' :
-                    return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q2'].iloc[0]
+            return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q2'].iloc[0]
 
-        elif self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0] != r'\N' :
-                    return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0]
+        elif self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0] != r'\N' :        
+            return self.quali_data.loc[(self.quali_data['raceId'] == self.race_id) & (self.quali_data['driverId'] == driver_id), 'q1'].iloc[0]
 
         else:
             return None
