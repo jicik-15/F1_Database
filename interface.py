@@ -2,6 +2,8 @@ import pandas as pd
 import sys
 
 import database as db
+import visualisation as vis
+import colours as col
 
 circuits_data = pd.read_csv('circuits.csv', sep=',')        # nacteni tabulky pomoci knihovny pandas, separator = ','
 races_data = pd.read_csv('races.csv', sep=',')
@@ -32,17 +34,19 @@ class Interface:
         while True:
             print('')
             print(f'--- F1 Database ---\n\nCategories:\n1. Grand Prix\n2. Season results\n3. Circuits\n4. Drivers\n')
-            selection = int(input('SELECT CATEGORY (1 - 4): '))
+            selection = input('SELECT CATEGORY (1 - 4): ')
             print(selection)
-            if selection == 1:
+            if selection == '1':
                 self.races_interface(repeat=True)
 
-            elif selection == 2:
+            elif selection == '2':
                 self.season_interface(repeat=True)
 
-            elif selection == 3:
-                print('333')
+            elif selection == '3':
                 self.circuits_interface()
+
+            elif selection == 'quit' or selection == 'QUIT' or selection == 'q' or selection == 'Q' or selection == 'exit':
+                sys.exit(f'Quiting...')
 
             if repeat:
                 print('con')
@@ -136,12 +140,36 @@ class Interface:
 
                 else:
                     sys.exit(f'Session index out of bounds...\nExiting...')
+
+            if year >= 1982 and ((session == '2' and not sprint.is_sprint()) or session == '3' or session == 'a' or session == 'A'):
+                visual = input('VISUALISATION? [y/N]: ')
+                if visual == 'y' or visual == 'Y':
+                    lap_times = []
+                    gp = db.GrandPrix(races_data, year, round, results_data, lap_times_data)
+                    drivers = gp.drivers_per_race()
+                    for item in drivers:
+                        lap_times.append(gp.driver_lap_times(item))                    
+                    
+                    constructors = gp.constructors_per_race(True)
+                    const = db.Constructors(constructors_data, constructors)
+                    constructor_ref = const.constructor_info('ref')
+
+                    constructor_colours = []
+                    for item in constructor_ref:
+                        colours = col.Colours(item)
+                        constructor_colours.append(colours.colours_per_constructor())
+                    gp_name = {'name': str(gp.race_name()), 'year': year}
+
+                    vis.visualisation(lap_times, 100, gp_name, constructor_colours)
+
             
             input(f'\n*Press Enter to continue...')
             if repeat:
                 continue
             else:
                 break
+
+            
 
     def season_interface(self, repeat = False):
         while True:

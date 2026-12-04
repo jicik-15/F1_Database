@@ -59,19 +59,19 @@ print(quali.constructors_per_race(True))
 for item in drivers:
     print(quali.driver_lap_times(item))
 
-#lap_times = []
-#for item in drivers:
-#    lap_times.append(gp.driver_lap_times(item))
+lap_times = []
+for item in drivers:
+    lap_times.append(gp.driver_lap_times(item))
 
-#constructor_names = []
-#constructor_colours = []
-#for i in range(len(constructors)): #tento if uz neni potreba, nahrazeno vylepsenou metodou constructor_info
-#    const = db.Constructors(constructors_data, constructors[i])
-    #constructor_names.append(const.constructor_info('ref'))
-    #colours = col.Colours(const.constructor_info('ref'))
-    #constructor_colours.append(colours.colours_per_constructor())
+constructor_names = []
+constructor_colours = []
+for i in range(len(constructors)): #tento if uz neni potreba, nahrazeno vylepsenou metodou constructor_info
+    const = db.Constructors(constructors_data, constructors[i])
+    constructor_names.append(const.constructor_info('ref'))
+    colours = col.Colours(const.constructor_info('ref'))
+    constructor_colours.append(colours.colours_per_constructor())
 
-#vis.visualisation(lap_times, 100, gp_name, constructor_colours)
+vis.visualisation(lap_times, 100, gp_name, constructor_colours)
 #test_laptimes_average = st.RaceState(lap_times)
 #print(test_laptimes_average.race_state())
 

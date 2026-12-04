@@ -21,7 +21,7 @@ class Circuit:
         # metoda najde nadmorskou vysku pro zvoleny okruh
         return self.database.loc[self.id,'alt']
 
-    def sorted(self, sorting_index = 'circuitRef'):
+    def sorted(self, sorting_index = 'circuitRef'): #OPRAVIT !!!
         #seradi seznam okruhu podle abecedy
         sorted_circuits = self.database.sort_values(by=sorting_index)
         return sorted_circuits
