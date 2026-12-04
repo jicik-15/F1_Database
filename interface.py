@@ -79,7 +79,16 @@ class Interface:
                 print(f'{i+1}. {item}')
             print('')
 
-            round = int(input(f'ROUND (1 - {i+1}): '))
+            round = input(f'ROUND (1 - {i+1}): ')
+            if round.isdigit():
+                round = int(round)
+            else:
+                round = str(round)
+                if round == 'exit' or round == 'EXIT':
+                    print('Exiting...')
+                    break
+                else:
+                    sys.exit(f'Wrong input...')
             if round < 1 or round > (i+1):
                 sys.exit(f'Round {round} out of bounds...\nExiting...')
 
@@ -235,6 +244,16 @@ class Interface:
                 continue
             else:
                 break
+
+    def drivers_interface(self, repeat = False):
+        while True:
+            
+            
+            if repeat:
+                continue
+            else:
+                break
+            ...
 
     #Auxiliary methods
     def session(self, session_index, year, round):
