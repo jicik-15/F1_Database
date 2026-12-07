@@ -82,6 +82,8 @@ class Interface:
                     print(f'Wrong input...\nExiting...')
                     break
 
+            print(f'\n{race_names[round-1]} {year}')
+
             if round < 1 or round > (i+1): #kontrola spravnosti vstupu
                 print(f'Round {round} out of bounds...\nExiting...')
                 break
