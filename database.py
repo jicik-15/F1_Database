@@ -4,7 +4,7 @@ import sys
 class Circuit:
 
     def __init__(self, database, id = 0):
-        #database = circuits.csv
+        #database je zde circuits.csv
         self.database = database
         self.id = id
         self.circuit_id = id + 1    # jelikoz id okruhuu zacina na cisle 1, ale prvni radek ma index 0, pricitam k id +1
@@ -21,7 +21,7 @@ class Circuit:
         # metoda najde nadmorskou vysku pro zvoleny okruh
         return self.database.loc[self.id,'alt']
 
-    def sorted(self, sorting_index = 'circuitRef'): #OPRAVIT !!!
+    def sorted(self, sorting_index = 'circuitRef'):
         #seradi seznam okruhu podle abecedy
         sorted_circuits = self.database.sort_values(by=sorting_index)
         return sorted_circuits
@@ -35,7 +35,7 @@ class Circuit:
 class Season:
 
     def __init__(self, database, year):
-        #database = races_data (races.csv)
+        #database je zde races_data (races.csv)
         self.database = database
         self.year = year
         self.circuits_id = []
@@ -68,7 +68,6 @@ class Season:
     def race_name_per_season(self):
         #vrati nazev jednotlivych zavodu
         
-        #id_list = self.race_id_per_season()
         gp_list = []
         round_list = [int(item) for item in self.race_info('round')] #vrati nesetrideny seznam jednotlivych rounds v dane sezone
         round_list.sort() #setridi seznam rounds
@@ -354,6 +353,7 @@ class Driver:
         return f'{self.forename} {self.surname} is a {self.nationality} driver. Their racing number is {self.driver_number}.'
 
     def driver_name(self, fullname = False):
+        #metoda vrati uplne jmeno daneho jezdce
         if fullname:
             return (self.forename + ' ' + self.surname)
         else:
@@ -369,6 +369,7 @@ class Constructors:
         self.constructor = constructor
 
     def constructor_info(self, requested_info):
+        #vrati pozadovane info o danem konstrukterovi
         if isinstance(self.constructor, list): #kontroluje, zdali je promenna self.constructor typu list
             info = []
             for item in self.constructor:
@@ -398,16 +399,8 @@ class Constructors:
         return info
 
 
-
-class Career(GrandPrix):
-
-    def __init__(self, database, driver_id):
-        self.database = database
-        self.driver = driver_id
-
-
 class Status:
-
+    #vrati status k danemu vysledku podle databaze status.csv
     def __init__(self, status_data):
         self.status_data = status_data
 

@@ -11,19 +11,10 @@ class Colours:
                         'brawn':'#F7E705','virgin':'#F4322C'}
 
     def colours_per_constructor(self):
-        #vrati barvu prislusici danemu konstrukterovi
+        #vrati barvu prislusici danemu konstrukterovi, pokud konstruktor jeste nema barvu ve slovniku, je mu barva nahodne prirazena
         if self.constructors in self.colours.keys():
             return self.colours[self.constructors]
 
         else:
             self.colours[self.constructors] = random.choice(['red', 'blue', 'orange', 'green', 'purple', 'yellow', 'cyan', 'magenta'])
             return self.colours[self.constructors]
-
-#TEST
-#col = Colours('mclaren')
-#print(col.colours_per_constructor())
-#print(col.colours)
-
-#col2 = Colours('mclaren1')
-#print(col2.colours_per_constructor())
-#print(col2.colours)
