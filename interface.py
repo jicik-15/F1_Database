@@ -5,17 +5,6 @@ import database as db
 import visualisation as vis
 import colours as col
 
-circuits_data = pd.read_csv('circuits.csv', sep=',')        # nacteni tabulky pomoci knihovny pandas, separator = ','
-races_data = pd.read_csv('races.csv', sep=',')
-drivers_data = pd.read_csv('drivers.csv', sep=',')
-results_data = pd.read_csv('results.csv', sep=',')
-lap_times_data = pd.read_csv('lap_times.csv', sep=',')
-constructors_data = pd.read_csv('constructors.csv', sep=',')
-sprint_data = pd.read_csv('sprint_results.csv', sep=',')
-status_data = pd.read_csv('status.csv', sep=',')
-qualifying_data = pd.read_csv('qualifying.csv', sep=',')
-
-
 class Interface:
 
     def __init__(self):
@@ -46,7 +35,7 @@ class Interface:
                 self.circuits_interface()
 
             elif selection == 'quit' or selection == 'QUIT' or selection == 'q' or selection == 'Q' or selection == 'exit':
-                sys.exit(f'Quiting...')
+                sys.exit(f'Quitting...')
 
             if repeat:
                 continue
@@ -98,7 +87,7 @@ class Interface:
                 break
 
             #volba vysledku souteznich casti
-            sprint = db.Sprint(races_data, year, sprint_data, round)
+            sprint = db.Sprint(self.races_data, year, self.sprint_data, round)
             if sprint.is_sprint():
                 print(f'1: Qualifying\n2: Sprint\n3: Race\nA: All Sessions\n')
 
@@ -168,16 +157,16 @@ class Interface:
 
             #kontrola pro vizualizaci
             if year >= 1982 and ((session == '2' and not sprint.is_sprint()) or session == '3' or session == 'a' or session == 'A'):
-                visual = input('VISUALISATION? [y/N]: ')
+                visual = input(f'\nVISUALISATION? [y/N]: ')
                 if visual == 'y' or visual == 'Y':
                     lap_times = []
-                    gp = db.GrandPrix(races_data, year, round, results_data, lap_times_data)
+                    gp = db.GrandPrix(self.races_data, year, round, self.results_data, self.lap_times_data)
                     drivers = gp.drivers_per_race()
                     for item in drivers:
                         lap_times.append(gp.driver_lap_times(item))                    
                     
                     constructors = gp.constructors_per_race(True)
-                    const = db.Constructors(constructors_data, constructors)
+                    const = db.Constructors(self.constructors_data, constructors)
                     constructor_ref = const.constructor_info('ref')
 
                     constructor_colours = []
@@ -218,10 +207,10 @@ class Interface:
                 print(f'Wrong year, no data for {year}...\nExiting...')
                 break
 
-            season = db.Season(races_data, year)
+            season = db.Season(self.races_data, year)
             standings = season.driver_standings(self.driver_standings_data)
             for item in standings['driverId']: #vypis vysledku
-                drivers = db.Driver(drivers_data, item)
+                drivers = db.Driver(self.drivers_data, item)
                 print(f'{standings.loc[standings['driverId'] == item, 'positionText'].iloc[0]}. {drivers.driver_name(fullname=True)}: {standings.loc[standings['driverId'] == item, 'points'].iloc[0]} Points / {standings.loc[standings['driverId'] == item, 'wins'].iloc[0]} Wins')
 
             #kontrola podminky pro ukonceni cyklu
@@ -275,8 +264,8 @@ class Interface:
             constructors_list = quali.constructors_per_race(repeat=True)
             laptimes = []
             for i, item in enumerate(quali.drivers_per_race()):
-                drivers = db.Driver(drivers_data, item)
-                constructors = db.Constructors(constructors_data, constructors_list[i])
+                drivers = db.Driver(self.drivers_data, item)
+                constructors = db.Constructors(self.constructors_data, constructors_list[i])
                 laptimes.append(quali.driver_lap_times(item))
                 if quali.driver_lap_times(item) is not None:
                     print(f'{i+1}. {drivers.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {quali.driver_lap_times(item)}')
@@ -290,29 +279,29 @@ class Interface:
             sprint = db.Sprint(self.races_data, year, self.sprint_data, round)
             constructors_list = sprint.constructors_per_race(repeat=True)
             for i, item in enumerate(sprint.drivers_per_race()):
-                driver = db.Driver(drivers_data, item)
-                constructors = db.Constructors(constructors_data, constructors_list[i])
-                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {sprint.driver_race_time(item, False, status_data)}')
+                driver = db.Driver(self.drivers_data, item)
+                constructors = db.Constructors(self.constructors_data, constructors_list[i])
+                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {sprint.driver_race_time(item, False, self.status_data)}')
         
         if session_index == 'R':
             race = db.GrandPrix(self.races_data, year, round, self.results_data, self.lap_times_data)
             constructors_list = race.constructors_per_race(repeat=True)
             for i, item in enumerate(race.drivers_per_race()):
-                driver = db.Driver(drivers_data, item)
-                constructors = db.Constructors(constructors_data, constructors_list[i])
-                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, status_data)}')
+                driver = db.Driver(self.drivers_data, item)
+                constructors = db.Constructors(self.constructors_data, constructors_list[i])
+                print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, self.status_data)}')
 
     def circuits_info(self, index):
         #metoda vypise pozadovane info o okruzich podle vstupniho indexu
         if index == 'L':
-            circuits = db.Circuit(circuits_data)
+            circuits = db.Circuit(self.circuits_data)
             sorting_category = 'name'
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
             for i, item in enumerate(circuits_sorted[sorting_category]):
                 print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'location'].iloc[0]} / {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'country'].iloc[0]}')
 
         if index == 'A':
-            circuits = db.Circuit(circuits_data)
+            circuits = db.Circuit(self.circuits_data)
             sorting_category = ['alt','name']
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
             for i, item in enumerate(circuits_sorted['circuitRef']):
@@ -320,7 +309,7 @@ class Interface:
 
 
         if index == 'F':
-            circuits = db.Circuit(circuits_data)
+            circuits = db.Circuit(self.circuits_data)
             sorting_category = 'name'
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
             for i, item in enumerate(circuits_sorted[sorting_category]):

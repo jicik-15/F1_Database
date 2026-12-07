@@ -18,14 +18,14 @@ def visualisation(laps_lists, speed, gp_name, colors):
 
     #average_time = sum([np.mean(laps) for laps in lap_times]) / len(lap_times)
     average_time = np.mean(np.concatenate(lap_times))
-    print(f'Average: {average_time}')
+    #print(f'Average: {average_time}') ODEBRAT!!!
 
     #Nastaveni grafu
     fig, ax = plt.subplots()
 
     fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
 
-    ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight="black")
+    ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight=700)
     ax.set_aspect('equal')
     ax.axis('off')
 
@@ -62,16 +62,16 @@ def visualisation(laps_lists, speed, gp_name, colors):
                     #print(1.2*average_time, lap_time, average_time)   
                     if lap_time > 2 * average_time:
                         fig.set_facecolor('#CC0000') #barva pozadi cele vizualizace
-                        ax.set_title(f'RED FLAG', color='#EEEEEE', fontweight="black")
+                        ax.set_title(f'RED FLAG', color='#EEEEEE', fontweight=700)
 
                     elif lap_time > 1.2 * average_time:
                         fig.set_facecolor('#F5C71A') #barva pozadi cele vizualizace
-                        ax.set_title(f'SAFETY CAR', color='#EEEEEE', fontweight="black")
+                        ax.set_title(f'SAFETY CAR', color='#EEEEEE', fontweight=700)
 
                                     #DODELAT: pri vypostu average_time je potreba odstranit kola pod cervenou vlajkou !!!!!!
                     else:
                         fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
-                        ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight="black") #nastaveni nadpisu
+                        ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight=700) #nastaveni nadpisu
 
                 #---pokracovani kodu---
                 
