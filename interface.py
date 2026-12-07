@@ -175,7 +175,8 @@ class Interface:
                         constructor_colours.append(colours.colours_per_constructor())
                     gp_name = {'name': str(gp.race_name()), 'year': year}
 
-                    vis.visualisation(lap_times, 100, gp_name, constructor_colours)
+                    visualisation = vis.Visualisation(lap_times, 100, gp_name, constructor_colours)
+                    visualisation.animation()
 
             #kontrola podminky pro ukonceni cyklu
             input(f'\n*Press Enter to continue...')
@@ -263,7 +264,7 @@ class Interface:
             quali = db.Qualifying(self.races_data, year, self.qualifying_data, round)
             constructors_list = quali.constructors_per_race(repeat=True)
             laptimes = []
-            for i, item in enumerate(quali.drivers_per_race()):
+            for i, item in enumerate(quali.drivers_per_race()): #vypise postupne nejlepsi casy jednotlivych jezdcu v kvalifikaci
                 drivers = db.Driver(self.drivers_data, item)
                 constructors = db.Constructors(self.constructors_data, constructors_list[i])
                 laptimes.append(quali.driver_lap_times(item))
@@ -278,7 +279,7 @@ class Interface:
         if session_index == 'S':
             sprint = db.Sprint(self.races_data, year, self.sprint_data, round)
             constructors_list = sprint.constructors_per_race(repeat=True)
-            for i, item in enumerate(sprint.drivers_per_race()):
+            for i, item in enumerate(sprint.drivers_per_race()): #vypise postupne vysledne casy jednotlivych jezdcu ve sprintu
                 driver = db.Driver(self.drivers_data, item)
                 constructors = db.Constructors(self.constructors_data, constructors_list[i])
                 print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {sprint.driver_race_time(item, False, self.status_data)}')
@@ -286,21 +287,21 @@ class Interface:
         if session_index == 'R':
             race = db.GrandPrix(self.races_data, year, round, self.results_data, self.lap_times_data)
             constructors_list = race.constructors_per_race(repeat=True)
-            for i, item in enumerate(race.drivers_per_race()):
+            for i, item in enumerate(race.drivers_per_race()): #vypise postupne vysledne casy jednotlivych jezdcu v zavode
                 driver = db.Driver(self.drivers_data, item)
                 constructors = db.Constructors(self.constructors_data, constructors_list[i])
                 print(f'{i+1}. {driver.driver_name(fullname=True)} ({constructors.constructor_info('name')}): {race.driver_race_time(item, False, self.status_data)}')
 
     def circuits_info(self, index):
         #metoda vypise pozadovane info o okruzich podle vstupniho indexu
-        if index == 'L':
+        if index == 'L': #vypise okruhy a jejich lokace
             circuits = db.Circuit(self.circuits_data)
             sorting_category = 'name'
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
             for i, item in enumerate(circuits_sorted[sorting_category]):
                 print(f'{i+1}. {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'location'].iloc[0]} / {circuits_sorted.loc[circuits_sorted[sorting_category] == item, 'country'].iloc[0]}')
 
-        if index == 'A':
+        if index == 'A': #vypise okruhy a jejich nadmorskou vysku
             circuits = db.Circuit(self.circuits_data)
             sorting_category = ['alt','name']
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)
@@ -308,7 +309,7 @@ class Interface:
                 print(f'{i+1}. {circuits_sorted.loc[circuits_sorted['circuitRef'] == item, 'name'].iloc[0]} - {circuits_sorted.loc[circuits_sorted['circuitRef'] == item, 'alt'].iloc[0]} metres above sea level')
 
 
-        if index == 'F':
+        if index == 'F': #vypise vsechny informace
             circuits = db.Circuit(self.circuits_data)
             sorting_category = 'name'
             circuits_sorted = circuits.sorted(sorting_index=sorting_category)

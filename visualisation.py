@@ -1,106 +1,91 @@
-
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-def visualisation(laps_lists, speed, gp_name, colors):
+class Visualisation:
 
-    # Parametry pohybu
-    R = 3           # Poloměr kružnice
-    fps = 60        # Počet snímků za sekundu
-    speed_factor = speed   # Zrychleni animace
+    def __init__(self,laps_lists, speed, gp_name, colours):
+        self.laps_lists = laps_lists
+        self.speed = speed
+        self.gp_name = gp_name
+        self.colours = colours
 
-    # Převod časů z ms na sekundy
-    lap_times = [np.array(laps, dtype=float) / 1000 / speed_factor for laps in laps_lists]
+        self.radius = 3     #polomer kruznice
+        self.fps = 60            #FPS animace
+        self.fig, self.ax = plt.subplots()
+        self.points = []
 
-    # Celková doba animace
-    total_time = max(sum(laps) for laps in lap_times)
+        self.lap_times = [np.array(laps, dtype=float) / 1000 / self.speed for laps in self.laps_lists] #prevede cas z milisekund na sekundy 
+        self.total_time = max(sum(laps) for laps in self.lap_times)
+        self.average_time = np.mean(np.concatenate(self.lap_times))
 
-    #average_time = sum([np.mean(laps) for laps in lap_times]) / len(lap_times)
-    average_time = np.mean(np.concatenate(lap_times))
-    #print(f'Average: {average_time}') ODEBRAT!!!
+    def visualisation(self):
 
-    #Nastaveni grafu
-    fig, ax = plt.subplots()
+        #nastaveni grafu
+        self.fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
 
-    fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
+        self.ax.set_title(f'{self.gp_name['name']} {self.gp_name['year']}', color='#EEEEEE', fontweight=700)
+        self.ax.set_aspect('equal')
+        self.ax.axis('off')
 
-    ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight=700)
-    ax.set_aspect('equal')
-    ax.axis('off')
+        self.ax.plot([self.radius - 0.5, self.radius + 0.5], [0, 0], 'r-', linewidth=5) #vytvoreni startovni cary
 
-    # Počáteční úsečka
-    ax.plot([R - 0.5, R + 0.5], [0, 0], 'r-', linewidth=5)
+        theta = np.linspace(0, 2*np.pi, 200) #vytvori 200 bodu v rozmezi 0 az 2pi
+        self.ax.plot(self.radius*np.cos(theta), self.radius*np.sin(theta), '#EEEEEE', linewidth=3) #vytvori kruznici
 
-    # Kružnice
-    theta = np.linspace(0, 2*np.pi, 200) #vytvori 200 bodu v rozmezi 0 az 2pi
-    ax.plot(R*np.cos(theta), R*np.sin(theta), '#EEEEEE', linewidth=3) #vytvori kruznici
-    
-    # Vytvoření bodů
-    #colors = ['red', 'blue', 'orange', 'green', 'purple', 'yellow', 'cyan', 'magenta']
-
-    #Vytvoreni bodu
-    points = []
-    for i in range(len(lap_times)):
-        point, = ax.plot([], [], 'o', color=colors[i % len(colors)], markeredgecolor='#FFFFFF', markersize=10)
-        points.append(point)
+        for i in range(len(self.lap_times)): #vytvoreni bodu
+            point, = self.ax.plot([], [], 'o', color=self.colours[i % len(self.colours)], markeredgecolor='#FFFFFF', markersize=10)
+            self.points.append(point)
     
 
-    # Aktualizace polohy všech bodů
-    def update(frame):
-        
-        t = frame / fps
+    def update(self, frame):
+        #update polohy jednotlivych bodu
 
-        for i, laps in enumerate(lap_times):
-
+        time = frame / self.fps
+        for i, laps in enumerate(self.lap_times):
             elapsed = 0
 
             for lap_time in laps:
-
                 #zmena barvy pozadi 
-                if i == 0 and t < elapsed + lap_time:
-                    #print(1.2*average_time, lap_time, average_time)   
-                    if lap_time > 2 * average_time:
-                        fig.set_facecolor('#CC0000') #barva pozadi cele vizualizace
-                        ax.set_title(f'RED FLAG', color='#EEEEEE', fontweight=700)
+                if i == 0 and time < elapsed + lap_time:
+                    if lap_time > 2 * self.average_time:
+                        self.fig.set_facecolor('#CC0000') #barva pozadi cele vizualizace
+                        self.ax.set_title(f'RED FLAG', color='#EEEEEE', fontweight=700)
 
-                    elif lap_time > 1.2 * average_time:
-                        fig.set_facecolor('#F5C71A') #barva pozadi cele vizualizace
-                        ax.set_title(f'SAFETY CAR', color='#EEEEEE', fontweight=700)
+                    elif lap_time > 1.2 * self.average_time:
+                        self.fig.set_facecolor('#F5C71A') #barva pozadi cele vizualizace
+                        self.ax.set_title(f'SAFETY CAR', color='#EEEEEE', fontweight=700)
 
-                                    #DODELAT: pri vypostu average_time je potreba odstranit kola pod cervenou vlajkou !!!!!!
                     else:
-                        fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
-                        ax.set_title(f'{gp_name['name']} {gp_name['year']}', color='#EEEEEE', fontweight=700) #nastaveni nadpisu
-
-                #---pokracovani kodu---
+                        self.fig.set_facecolor('#222222')  #barva pozadi cele vizualizace
+                        self.ax.set_title(f'{self.gp_name['name']} {self.gp_name['year']}', color='#EEEEEE', fontweight=700) #nastaveni nadpisu
                 
-                if t < elapsed + lap_time:
-                    time_in_lap = t - elapsed
+                if time < elapsed + lap_time:
+                    time_in_lap = time - elapsed
                     break
 
                 elapsed += lap_time
 
             else:
-                # Bod dokončil všechna kola
+                #bod dokoncil vsechna kola
                 angle = 2 * np.pi
-                x = R * np.cos(angle)
-                y = R * np.sin(angle)
+                x = self.radius * np.cos(angle)
+                y = self.radius * np.sin(angle)
 
-                points[i].set_data([x], [y])
+                self.points[i].set_data([x], [y])
                 continue
 
             angle = 2 * np.pi * time_in_lap / lap_time
 
-            x = R * np.cos(angle)
-            y = R * np.sin(angle)
+            x = self.radius * np.cos(angle)
+            y = self.radius * np.sin(angle)
 
-            points[i].set_data([x], [y])
+            self.points[i].set_data([x], [y])
 
-        return points,
+        return self.points,
 
-    # Animace
-    animation = FuncAnimation(fig, update, frames=int(np.ceil(total_time * fps)) + 1, interval=1000/fps, blit=False, repeat=False)
+    def animation(self):
+        self.visualisation()
+        animation = FuncAnimation(self.fig, self.update, frames=int(np.ceil(self.total_time * self.fps)) + 1, interval=1000/self.fps, blit=False, repeat=False)
+        plt.show()
 
-    plt.show()
-    speed_factor = speed   # Zrychleni animace
